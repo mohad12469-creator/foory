@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أحبك بـ 20 لغة ❤️ | Love in 20 Languages</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: radial-gradient(circle at center, #1a0612 0%, #050208 100%);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Cairo', 'Poppins', sans-serif;
+            color: #fff;
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .header-title {
+            position: absolute;
+            top: 5%;
+            z-index: 2;
+            text-align: center;
+            pointer-events: none;
+            animation: fadeInDown 1.5s ease-out;
+        }
+        .header-title h1 {
+            font-size: clamp(1.3rem, 3.5vw, 2.2rem);
+            font-weight: 800;
+            background: linear-gradient(90deg, #ff758c, #ff7eb3, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 25px rgba(255, 77, 121, 0.5);
+            letter-spacing: 0.5px;
+        }
+        .footer-message {
+            position: absolute;
+            bottom: 6%;
+            z-index: 2;
+            text-align: center;
+            padding: 0 20px;
+            pointer-events: none;
+            animation: fadeInUp 2s ease-out;
+        }
+        .footer-message p {
+            font-size: clamp(1.1rem, 3vw, 1.6rem);
+            font-weight: 600;
+            color: #ffd6e0;
+            text-shadow: 0 0 15px rgba(255, 51, 102, 0.8);
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-title">
+        <h1>Love in 20 Languages ✨</h1>
+    </div>
+
+    <canvas id="heartCanvas"></canvas>
+
+    <div class="footer-message">
+        <p>بكل لغات العالم.. بحبك ❤️</p>
+    </div>
+
+<script>
+const canvas = document.getElementById('heartCanvas');
+const ctx = canvas.getContext('2d');
+
+// 20 لغة لكلمة "أحبك"
+const languages = [
+    "أحبك", "I Love You", "Je t'aime", "Te Amo", "Ti Amo",
+    "Ich liebe dich", "사랑해", "愛してる", "Я тебя люблю", "Seni Seviyorum",
+    "Σ'αγαπώ", "Eu te amo", "Ik hou van jou", "Jag älskar dig", "Kocham Cię",
+    "मैं तुमसे प्यार करता हूँ", "我爱你", "Nakupenda", "Te iubesc", "Mahal kita"
+];
+
+let width, height, dpr;
+
+// ضبط الدقة لتكون فائقة الوضوح (Retina / High-DPI) على كل الشاشات
+function setupCanvas() {
+    dpr = window.devicePixelRatio || 1;
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.scale(dpr, dpr);
+}
+window.addEventListener('resize', () => {
+    setupCanvas();
+    initHeartWords();
+});
+setupCanvas();
+
+// دالة معادلة القلب الرياضية
+function heartPoint(t) {
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    return { x, y };
+}
+
+let wordParticles = [];
+let bgHearts = [];
+
+function initHeartWords() {
+    wordParticles = [];
+    const totalWords = 110; // عدد الكلمات التي ترسم حدود وداخل القلب بكثافة واضحة
+    const scale = Math.min(width, height) / 42;
+
+    for (let i = 0; i < totalWords; i++) {
+        const t = (i / totalWords) * Math.PI * 2;
+        const pos = heartPoint(t);
+        // توزيع مزدوج: طبقة خارجية واضحة وطبقة داخلية تعطي عمقاً للقلب
+        const layer = (i % 3 === 0) ? 0.72 : (i % 3 === 1 ? 0.88 : 1.0);
+        
+        wordParticles.push({
+            text: languages[i % languages.length],
+            baseX: pos.x * scale * layer,
+            baseY: pos.y * scale * layer,
+            x: (Math.random() - 0.5) * width * 1.5,
+            y: (Math.random() - 0.5) * height * 1.5,
+            angle: (Math.random() - 0.5) * 0.35,
+            color: i % 2 === 0 ? '#ff4d79' : (i % 3 === 0 ? '#ffffff' : '#ff99b3'),
+            size: Math.max(10, Math.min(15, scale * 0.75)),
+            delay: i * 0.015
+        });
+    }
+}
+
+// قلوب صغيرة متطايرة في الخلفية لإضافة لمسة جمالية
+for (let i = 0; i < 35; i++) {
+    bgHearts.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        size: 6 + Math.random() * 10,
+        speed: 0.4 + Math.random() * 0.9,
+        opacity: 0.15 + Math.random() * 0.4
+    });
+}
+
+initHeartWords();
+let startTime = performance.now();
+
+function drawMiniHeart(x, y, size, opacity) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = `rgba(255, 77, 121, ${opacity})`;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-size / 2, -size / 2, -size, size / 3, 0, size);
+    ctx.bezierCurveTo(size, size / 3, size / 2, -size / 2, 0, 0);
+    ctx.fill();
+    ctx.restore();
+}
+
+function animate(now) {
+    const elapsed = (now - startTime) / 1000;
+    ctx.clearRect(0, 0, width, height);
+
+    // 1. رسم القلوب المتطايرة في الخلفية
+    for (let h of bgHearts) {
+        h.y -= h.speed;
+        if (h.y < -20) {
+            h.y = height + 20;
+            h.x = Math.random() * width;
+        }
+        drawMiniHeart(h.x, h.y, h.size, h.opacity);
+    }
+
+    // 2. تأثير النبض المستمر للقلب
+    const beat = 1 + Math.sin(elapsed * 3.2) * 0.045;
+    const centerX = width / 2;
+    const centerY = height / 2 - 10;
+
+    // 3. رسم كلمات "أحبك" بـ 20 لغة على شكل القلب
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    for (let i = 0; i < wordParticles.length; i++) {
+        const p = wordParticles[i];
+        const progress = Math.min(Math.max((elapsed - p.delay) / 1.5, 0), 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+
+        const targetX = centerX + p.baseX * beat;
+        const targetY = centerY + p.baseY * beat;
+
+        const curX = p.x + (targetX - p.x) * ease;
+        const curY = p.y + (targetY - p.y) * ease;
+
+        ctx.save();
+        ctx.translate(curX, curY);
+        ctx.rotate(p.angle * (1 - ease * 0.6));
+        ctx.font = `600 ${p.size}px 'Cairo', 'Poppins', sans-serif`;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = '#ff1a53';
+        ctx.shadowBlur = 10;
+        ctx.globalAlpha = ease;
+        ctx.fillText(p.text, 0, 0);
+        ctx.restore();
+    }
+
+    // 4. قلب صغير متوهج في المنتصف
+    ctx.save();
+    ctx.font = `${Math.floor(26 * beat)}px sans-serif`;
+    ctx.shadowColor = '#ff3366';
+    ctx.shadowBlur = 20;
+    ctx.fillText('❤️', centerX, centerY);
+    ctx.restore();
+
+    requestAnimationFrame(animate);
+}
+
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
